@@ -120,7 +120,8 @@ def main() -> None:  # small manual entry point: python -m teardown.runner spec.
     spec = json.loads(Path(sys.argv[1]).read_text())
     from teardown.proxy import BedrockUpstream
 
-    rec = run_one(spec, BedrockUpstream(spec["region"], os.environ.get("AWS_PROFILE")), ROOT / "bench" / "raw" / "manual")
+    upstream = BedrockUpstream(spec["region"], os.environ.get("AWS_PROFILE"))
+    rec = run_one(spec, upstream, ROOT / "bench" / "raw" / "manual")
     print(json.dumps({"result": rec["result"], "calls": len(rec["calls"])}, indent=1))
 
 

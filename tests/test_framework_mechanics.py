@@ -130,3 +130,27 @@ def test_all_arms_send_the_same_system_prompt_text(tmp_path):
         req = model_calls(rec)[0]["request"]
         system = " ".join(s.get("text", "") for s in req.get("system", []))
         assert "online homeware store" in system, arm
+
+
+LOOKUP = [{"tools": [("get_shipping_status", {"order_id": "A-1001"})]}, {"text": "In transit with UPS."}]
+
+
+def _refund_spec(rec):
+    req = model_calls(rec)[0]["request"]
+    return next(t["toolSpec"] for t in req["toolConfig"]["tools"] if t["toolSpec"]["name"] == "issue_refund")
+
+
+def test_langgraph_parse_docstring_moves_args_into_schema(tmp_path):
+    default = _refund_spec(run_scripted(tmp_path / "d", "langgraph", "wire_lookup", LOOKUP))
+    careful = _refund_spec(run_scripted(tmp_path / "c", "langgraph", "wire_lookup", LOOKUP, config="careful"))
+    assert "Args:" in default["description"]
+    assert "description" not in default["inputSchema"]["json"]["properties"]["amount"]
+    assert "Args:" not in careful["description"]
+    assert careful["inputSchema"]["json"]["properties"]["amount"]["description"]
+
+
+def test_crewai_context_flags_remove_count_tokens_requests(tmp_path):
+    default = run_scripted(tmp_path / "d", "crewai", "wire_lookup", LOOKUP)
+    careful = run_scripted(tmp_path / "c", "crewai", "wire_lookup", LOOKUP, config="careful")
+    assert len(default["calls"]) > len(model_calls(default))
+    assert len(careful["calls"]) == len(model_calls(careful))

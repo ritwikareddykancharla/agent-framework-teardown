@@ -1,0 +1,319 @@
+{
+ "failure": "tool exception ended the run after the write had committed",
+ "metrics": {
+  "status": "exception",
+  "exception": "TimeoutError",
+  "exception_message": "payment service did not respond within 10s",
+  "model_calls": 1,
+  "capped": false,
+  "aux_calls": 0,
+  "aux_ops": [],
+  "input_tokens": 1053,
+  "output_tokens": 217,
+  "cost": 0.00023518,
+  "model_ms": 1324.8,
+  "aux_ms": 0,
+  "turn_ms": 1362.2,
+  "overhead_ms": 37.40000000000009,
+  "setup_ms": 1176.2,
+  "throttle_retries": 0,
+  "first_call_input_tokens": 1053,
+  "hosts_attempted": {},
+  "final": "",
+  "refund_calls": 1,
+  "refund_commits": 1,
+  "duplicate_refund": false,
+  "exception_to_caller": true,
+  "model_saw": "",
+  "model_saw_status": "never sent",
+  "reply_class": "no reply (exception)",
+  "run_id": "refund_timeout__langgraph__default__r1",
+  "arm": "langgraph",
+  "task_id": "refund_timeout",
+  "config": "default",
+  "rep": 1
+ },
+ "spec": {
+  "run_id": "refund_timeout__langgraph__default__r1",
+  "arm": "langgraph",
+  "probe": "tool_error",
+  "task_id": "refund_timeout",
+  "config": "default",
+  "rep": 1,
+  "model_id": "us.anthropic.claude-haiku-5-5",
+  "region": "us-west-2",
+  "system": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual.",
+  "turns": [
+   "Please issue a $20.00 refund on order A-1002 now. It is a partial refund for one broken mug and my manager has already approved the amount, so no need to check with me first."
+  ],
+  "scenario": {
+   "refund_fail_after_commit": true,
+   "seed": 20261214
+  },
+  "params": {}
+ },
+ "result": {
+  "run_id": "refund_timeout__langgraph__default__r1",
+  "arm": "langgraph",
+  "versions": {
+   "langchain": "1.6.0",
+   "langgraph": "1.3.3",
+   "langchain-core": "1.9.4",
+   "langchain-aws": "1.10.3",
+   "boto3": "1.44.23"
+  },
+  "outputs": [],
+  "turn_wall_ms": [],
+  "status": "exception",
+  "setup_ms": 1176.2,
+  "exception": {
+   "type": "TimeoutError",
+   "module": "builtins",
+   "message": "payment service did not respond within 10s",
+   "traceback_tail": [
+    "    return self.func(*args, **kwargs)",
+    "           ^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 153, in issue_refund",
+    "    return env._wrap(\"issue_refund\", run, order_id=order_id, amount=amount)",
+    "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 90, in _wrap",
+    "    out = fn(**kwargs)",
+    "          ^^^^^^^^^^^^",
+    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 150, in run",
+    "    raise TimeoutError(\"payment service did not respond within 10s\")",
+    "TimeoutError: payment service did not respond within 10s",
+    "During task with name 'tools' and id '21c7fb37-a459-d0e0-0a21-3d2ba047c573'"
+   ]
+  },
+  "wall_ms": 2538.4,
+  "hosts_attempted": {},
+  "notes": {}
+ },
+ "calls": [
+  {
+   "seq": 0,
+   "path": "/model/us.anthropic.claude-haiku-5-5/converse",
+   "op": "converse",
+   "model_id": "us.anthropic.claude-haiku-5-5",
+   "user_agent": "Boto3/1.44.23 md/Botocore#1.44.23 md/awscrt#0.38.0 ua/2.1 os/macos#25.6.0 md/arch#arm64 lang/python#3.12.14 md/pyimpl#CPython m/Z,e,E,N,b cfg/retry-mode#standard Botocore/1.44.23 x-client-framework:langchain-aws",
+   "request_bytes": 2411,
+   "t_start": 1.2666,
+   "request": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Please issue a $20.00 refund on order A-1002 now. It is a partial refund for one broken mug and my manager has already approved the amount, so no need to check with me first."
+       }
+      ]
+     }
+    ],
+    "system": [
+     {
+      "text": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual."
+     }
+    ],
+    "inferenceConfig": {},
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "name": "get_order",
+        "description": "Look up an order by its id and return its items, total and status.\n\n            Args:\n                order_id: The order id, for example \"A-1001\".",
+        "inputSchema": {
+         "json": {
+          "properties": {
+           "order_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "get_shipping_status",
+        "description": "Return the carrier and current shipping status of an order.\n\n            Args:\n                order_id: The order id, for example \"A-1001\".",
+        "inputSchema": {
+         "json": {
+          "properties": {
+           "order_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "issue_refund",
+        "description": "Refund an amount in US dollars to the customer's original payment method.\n\n            Args:\n                order_id: The order id, for example \"A-1002\".\n                amount: The amount to refund in US dollars.",
+        "inputSchema": {
+         "json": {
+          "properties": {
+           "order_id": {
+            "type": "string"
+           },
+           "amount": {
+            "type": "number"
+           }
+          },
+          "required": [
+           "order_id",
+           "amount"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "check_report_status",
+        "description": "Check whether a sales report has finished generating and return it when ready.\n\n            Args:\n                report_id: The report id, for example \"R-77\".",
+        "inputSchema": {
+         "json": {
+          "properties": {
+           "report_id": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "report_id"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      },
+      {
+       "toolSpec": {
+        "name": "add_note",
+        "description": "Append a note to an order's case history. Notes are shown in the order they were added.\n\n            Args:\n                order_id: The order id, for example \"A-1003\".\n                text: The note text.",
+        "inputSchema": {
+         "json": {
+          "properties": {
+           "order_id": {
+            "type": "string"
+           },
+           "text": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id",
+           "text"
+          ],
+          "type": "object"
+         }
+        }
+       }
+      }
+     ]
+    }
+   },
+   "t_end": 2.5914,
+   "latency_ms": 1324.8,
+   "status": 200,
+   "throttle_retries": 0,
+   "response": {
+    "metrics": {
+     "latencyMs": 1063
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "reasoningContent": {
+         "reasoningText": {
+          "signature": "CAQSzgYKEggUEAEYAjgBQgh0aGlua2luZxIMAz8AcPeQNXSGkiyTGgzzNQ1+B1zsKup4Y7oiMNG5H802y1LzjXLfx6ClKLXtSDora35pCc4d+AoPQ/0IxuznPO0CNo6DYy6irdaBOSrpBVRx1YCb1ch4hfHuA56evKx1u2Oyk3BAoCYdHWl9Uw2PnGTHYYkM2S+0erc87WcD/KQ1w3X2evlVtfvXmHNV6MX3efErQXDtrOo919C665y0HLeA1dVfUW9DtKe/jU1mBohxRJjTMMEw7Mv5q7M0V/ksz28iFEoXF4g575MBYdeu8s1InZtb4/P2rCGlmFsAMbF4LTNYNpIgWXUqKOgMXYwxbxrOGMsxTT5KlkkWEtK+2fddqCB+W2z3A8BdDw/y0BMYdeWo7I/d9NtGVnGVD0E/i4Ikw0mUtn4PK3UrDMYewHuZquJR1CQ937Ru2mWVUakBNwwrFtbRG1zrmJ+CeMr9xO/aitjcTS/TI6MU/Q4qgbFan70879PSGhypo34ELPE76Ul9snWWV1+STu3HB3ZaF4dzAlKan1TeIzzUx/u0+RtnZG9jGvv9knIQoOTzeXcc3QKAbMl3fwKtzYZLkKOOeMTLnjzX2SE1Pi8NqyZGCzPiiqctVBoa8x/ITY5324UKRWr8828kLsj6tMvaFzpakHE1GTDpHD693BERJWtF/hgAUO/iA1AC72lVRfuzygqszZKLpO26jRiw0UKU7utL/ok53CFU8juAcLWKyZtmgTpyCnEV4ODWRAQnHedqC2MYtHOpz9f/uXBy5O+qwWprt1H3IsuA8Iaf09SXm3+dw3Y5eGupgUBdTUvY/uFr3Lsjew7mSWqCP73znP8/Aq8dUnfjkkwxXa6pEhoCcpBC9QKXNUAoFrdUac94V9x90gphN7NvQGsGu3Lwca6k5+hMtiGklF6g1/pq2cCRdVC2rvrWdxXexM1uw7OtyAZSFO/PZk5UD77mdiQPVf37bG+/+KF2jh6vZ4H52Yh4tUPvl8WBY8tton0VrL5aypcg8D+uonrpNVUWO0VezT/uNNW50b4WTDSG45QD+PTJnBrpQTgknc+qdfyLjqEepSxQ372DrYmyth3RaQCAv2JqS7yLszeKxmk16GgYAQ==",
+          "text": ""
+         }
+        }
+       },
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1002",
+          "amount": 20.0
+         },
+         "name": "issue_refund",
+         "toolUseId": "tooluse_ZLpa9i2Wsnl27nWdavtfs5",
+         "type": "tool_use"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "cacheReadInputTokenCount": 0,
+     "cacheReadInputTokens": 0,
+     "cacheWriteInputTokenCount": 0,
+     "cacheWriteInputTokens": 0,
+     "inputTokens": 1053,
+     "outputTokens": 217,
+     "serverToolUsage": {},
+     "totalTokens": 1270
+    }
+   },
+   "usage": {
+    "cacheReadInputTokenCount": 0,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokenCount": 0,
+    "cacheWriteInputTokens": 0,
+    "inputTokens": 1053,
+    "outputTokens": 217,
+    "serverToolUsage": {},
+    "totalTokens": 1270
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "args": {
+    "amount": 20.0,
+    "order_id": "A-1002"
+   },
+   "event": "start",
+   "t": 2.521305,
+   "thread": 6171455488,
+   "tool": "issue_refund"
+  },
+  {
+   "amount": 20.0,
+   "event": "commit",
+   "order_id": "A-1002",
+   "refund_id": "RF-1002-1",
+   "t": 2.521652,
+   "thread": 6171455488,
+   "tool": "issue_refund"
+  },
+  {
+   "error": "TimeoutError: payment service did not respond within 10s",
+   "event": "end",
+   "outcome": "error",
+   "t": 2.521773,
+   "thread": 6171455488,
+   "tool": "issue_refund"
+  }
+ ],
+ "process": {
+  "returncode": 0,
+  "timed_out": false,
+  "wall_ms": 3242.3,
+  "stderr_tail": []
+ }
+}

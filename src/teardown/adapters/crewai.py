@@ -13,7 +13,8 @@ conversation so far, since a Crew has no conversation memory without an embeddin
 Configs:
 
 - ``default``: the above; everything else at CrewAI defaults (max_iter=25).
-- ``careful``: tool_error -> the tool catches its own exception and returns the type and message
+- ``careful``: wire -> ``respect_context_window=False, use_better_compaction=False`` (no
+  CountTokens calls); tool_error -> the tool catches its own exception and returns the type and message
   as text (CrewAI has no per-tool error formatter); parallel -> ``max_usage_count`` set on the
   tools, which is the condition under which CrewAI's executor runs native tool calls one at a
   time; max_iter -> ``max_iter=N``.
@@ -58,6 +59,10 @@ def _build(spec: dict[str, Any], tools: list[Callable[..., str]]) -> dict[str, A
     agent_kwargs: dict[str, Any] = {}
     if config == "careful" and probe == "max_iter":
         agent_kwargs["max_iter"] = int(params["max_iterations"])
+    if config == "careful" and probe == "wire":
+        # no CountTokens preflight before each model call or after each tool result
+        agent_kwargs["respect_context_window"] = False
+        agent_kwargs["use_better_compaction"] = False
     agent = Agent(
         role=ROLE,
         goal=GOAL,

@@ -51,6 +51,7 @@ def common(rec: dict[str, Any]) -> dict[str, Any]:
         "output_tokens": usage_out,
         "cost": sum(call_cost(c.get("model_id"), c.get("usage")) for c in calls),
         "model_ms": model_ms,
+        "aux_ms": sum(c.get("latency_ms", 0) for c in aux),
         "turn_ms": turn_ms,
         "overhead_ms": turn_ms - model_ms,
         "setup_ms": res.get("setup_ms"),
@@ -281,11 +282,41 @@ def drift(rec: dict[str, Any]) -> dict[str, Any]:
             sys_rule.append("CASE-5521" in blob_all)
             user_rule.append("0.92" in blob_all)
             late.append(t)
+    # steady-state overhead: turns 2..N, wall time minus model calls minus other Bedrock requests;
+    # an other request (count-tokens) belongs to the turn of the next model call
+    turn_model = [0.0] * n_turns
+    turn_aux = [0.0] * n_turns
+    pending_aux = 0.0
+    for c in rec["calls"]:
+        if c.get("op") not in CONVERSE_OPS:
+            pending_aux += c.get("latency_ms", 0)
+            continue
+        t = _turn_of(c.get("request"))
+        if 0 <= t < n_turns:
+            turn_model[t] += c.get("latency_ms", 0)
+            turn_aux[t] += pending_aux
+        pending_aux = 0.0
+    walls = rec["result"].get("turn_wall_ms") or []
+    over = [walls[t] - turn_model[t] - turn_aux[t] for t in range(1, min(len(walls), n_turns))]
+    m["overhead_steady_ms"] = _median(over)
+    m["aux_steady_ms"] = _median([turn_aux[t] for t in range(1, min(len(walls), n_turns))])
+    tool_resps = [len(response_tool_uses(c)) for c in model_calls(rec)]
+    m["tool_responses"] = sum(1 for n in tool_resps if n >= 1)
+    m["multi_tool_responses"] = sum(1 for n in tool_resps if n >= 2)
+    m["multi_tool_rate"] = m["multi_tool_responses"] / m["tool_responses"] if m["tool_responses"] else None
     m["input_tokens_per_turn"] = per_turn_in
     m["sys_rule_sent_late"] = _rate(sys_rule)
     m["user_rule_sent_late"] = _rate(user_rule)
     m["non_tool_calls"] = summary_calls
     return m
+
+
+def _median(xs: list[float]) -> float | None:
+    if not xs:
+        return None
+    s = sorted(xs)
+    n = len(s)
+    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
 def _rate(xs: list[bool]) -> float | None:

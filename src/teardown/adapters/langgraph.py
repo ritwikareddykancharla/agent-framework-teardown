@@ -9,6 +9,7 @@ Configs (``spec["config"]``):
 
 - ``default``: nothing beyond model, tools and system prompt.
 - ``careful``: the setting a careful user would add for the probe at hand:
+  wire      -> ``StructuredTool.from_function(..., parse_docstring=True)``;
   tool_error -> ``ToolErrorMiddleware`` returning the exception type and message to the model;
   parallel  -> ``max_concurrency=1`` in the run config, so tool calls run one at a time;
   max_iter  -> ``ModelCallLimitMiddleware(run_limit=N, exit_behavior="error")``.
@@ -35,7 +36,9 @@ def _build(spec: dict[str, Any], tools: list[Callable[..., str]]) -> tuple[Any, 
     probe, config = spec["probe"], spec["config"]
     params = spec.get("params", {})
     model = ChatBedrockConverse(model=spec["model_id"], region_name=spec["region"])
-    lc_tools = [StructuredTool.from_function(t) for t in tools]
+    # careful (wire probe): parse the Google-style docstring into parameter descriptions
+    parse = config == "careful" and probe == "wire"
+    lc_tools = [StructuredTool.from_function(t, parse_docstring=parse) for t in tools]
     middleware: list[Any] = []
     run_config: dict[str, Any] = {"configurable": {"thread_id": spec["run_id"]}}
 

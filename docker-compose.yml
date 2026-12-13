@@ -1,0 +1,10 @@
+# Not built or run during this project (no Docker on the build machine).
+services:
+  teardown:
+    build: .
+    ports:
+      - "8012:8012"
+    environment:
+      # Leave unset to allow scripted runs only. Set to 1 and pass AWS credentials for live runs.
+      TEARDOWN_ALLOW_BEDROCK: "0"
+      AWS_REGION: us-west-2

@@ -68,7 +68,7 @@ class BedrockUpstream:
         from botocore.awsrequest import AWSRequest
 
         fwd_headers = {
-            k: v
+            k.lower(): v
             for k, v in headers.items()
             if k.lower() in ("content-type", "accept", "x-amzn-bedrock-accept", "x-amzn-bedrock-trace")
         }

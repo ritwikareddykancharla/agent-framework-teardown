@@ -188,8 +188,14 @@ class ToolEnv:
 
 
 def tool_specs_for_control() -> list[dict[str, Any]]:
-    """Hand-written Bedrock Converse tool specs for the control loop (same names and wording)."""
-    oid = {"type": "string", "description": 'The order id, for example "A-1001".'}
+    """Hand-written Bedrock Converse tool specs for the control loop.
+
+    Same names and the same wording as the tool docstrings: the summary line becomes the
+    description and each ``Args`` entry becomes the parameter's description.
+    """
+
+    def oid(example: str) -> dict[str, str]:
+        return {"type": "string", "description": f'The order id, for example "{example}".'}
 
     def spec(name: str, desc: str, props: dict[str, Any], req: list[str]) -> dict[str, Any]:
         schema = {"type": "object", "properties": props, "required": req}
@@ -197,11 +203,12 @@ def tool_specs_for_control() -> list[dict[str, Any]]:
 
     return [
         spec("get_order", "Look up an order by its id and return its items, total and status.",
-             {"order_id": oid}, ["order_id"]),
+             {"order_id": oid("A-1001")}, ["order_id"]),
         spec("get_shipping_status", "Return the carrier and current shipping status of an order.",
-             {"order_id": oid}, ["order_id"]),
+             {"order_id": oid("A-1001")}, ["order_id"]),
         spec("issue_refund", "Refund an amount in US dollars to the customer's original payment method.",
-             {"order_id": oid, "amount": {"type": "number", "description": "The amount to refund in US dollars."}},
+             {"order_id": oid("A-1002"),
+              "amount": {"type": "number", "description": "The amount to refund in US dollars."}},
              ["order_id", "amount"]),
         spec("check_report_status",
              "Check whether a sales report has finished generating and return it when ready.",
@@ -209,6 +216,6 @@ def tool_specs_for_control() -> list[dict[str, Any]]:
              ["report_id"]),
         spec("add_note",
              "Append a note to an order's case history. Notes are shown in the order they were added.",
-             {"order_id": oid, "text": {"type": "string", "description": "The note text."}},
+             {"order_id": oid("A-1003"), "text": {"type": "string", "description": "The note text."}},
              ["order_id", "text"]),
     ]

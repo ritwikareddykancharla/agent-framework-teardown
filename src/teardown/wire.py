@@ -9,6 +9,7 @@ the arm is "missing".
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 CONVERSE_OPS = ("converse", "converse-stream")
@@ -21,6 +22,9 @@ def model_calls(record: dict[str, Any]) -> list[dict[str, Any]]:
 
 def billed_calls(record: dict[str, Any]) -> list[dict[str, Any]]:
     return [c for c in model_calls(record) if not c.get("capped") and c.get("status") == 200]
+
+
+_TOOL_ID = re.compile(r"id=[A-Za-z0-9_\-]+")
 
 
 def _j(x: Any) -> str:
@@ -76,35 +80,42 @@ def request_lines(req: dict[str, Any] | None) -> list[tuple[str, str]]:
 
 
 def compare(arm_req: dict[str, Any] | None, control_req: dict[str, Any] | None) -> list[dict[str, str]]:
-    """Arm lines tagged same/added, followed by control lines the arm lacks (tagged missing).
+    """Arm lines tagged against the control's lines, followed by control lines the arm lacks.
 
-    Message indices are ignored when matching, so a block that moved to another message index
-    still counts as the same content; tool and system lines match on label and text.
+    Tags: "same" (identical line in the control), "changed" (the control has a line with the same
+    label but different text, given as ``control_text``), "added" (no control line with that label),
+    "missing" (a control line whose label the arm never sent). Message indices and tool-call ids are
+    ignored when matching, so content that moved to another message still counts as the same.
     """
 
-    def key(label: str, text: str) -> tuple[str, str]:
-        if label.startswith("message["):
-            label = "message " + label.split("] ", 1)[1]
-        return (label, text)
+    def norm_label(label: str) -> str:
+        return "message " + label.split("] ", 1)[1] if label.startswith("message[") else label
+
+    def norm_text(text: str) -> str:
+        return _TOOL_ID.sub("id=*", text)
 
     arm = request_lines(arm_req)
     ctl = request_lines(control_req)
-    ctl_keys = [key(*x) for x in ctl]
-    arm_keys = [key(*x) for x in arm]
-    remaining = list(ctl_keys)
-    out = []
-    for (label, text), k in zip(arm, arm_keys, strict=True):
-        if k in remaining:
-            remaining.remove(k)
-            out.append({"label": label, "text": text, "tag": "same"})
+    exact = [(norm_label(a), norm_text(b)) for a, b in ctl]
+    left = list(range(len(ctl)))  # control lines not yet matched
+    tags: list[dict[str, str] | None] = [None] * len(arm)
+    for n, (label, text) in enumerate(arm):  # pass 1: identical lines
+        k = (norm_label(label), norm_text(text))
+        hit = next((i for i in left if exact[i] == k), None)
+        if hit is not None:
+            left.remove(hit)
+            tags[n] = {"label": label, "text": text, "tag": "same"}
+    for n, (label, text) in enumerate(arm):  # pass 2: same label, different text
+        if tags[n] is not None:
+            continue
+        hit = next((i for i in left if exact[i][0] == norm_label(label)), None)
+        if hit is not None:
+            left.remove(hit)
+            tags[n] = {"label": label, "text": text, "tag": "changed", "control_text": ctl[hit][1]}
         else:
-            out.append({"label": label, "text": text, "tag": "added"})
-    arm_left = list(arm_keys)
-    for (label, text), k in zip(ctl, ctl_keys, strict=True):
-        if k in arm_left:
-            arm_left.remove(k)
-        else:
-            out.append({"label": label, "text": text, "tag": "missing"})
+            tags[n] = {"label": label, "text": text, "tag": "added"}
+    out = [t for t in tags if t is not None]
+    out += [{"label": ctl[i][0], "text": ctl[i][1], "tag": "missing"} for i in left]
     return out
 
 

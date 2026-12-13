@@ -45,7 +45,7 @@ def main() -> None:
     ap.add_argument("--tasks", nargs="*")
     ap.add_argument("--arms", nargs="*")
     ap.add_argument("--k", type=int)
-    ap.add_argument("--workers", type=int, default=5)
+    ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--stop-at", type=float, default=13.0, help="dollars; cap is $15")
     args = ap.parse_args()
 

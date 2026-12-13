@@ -1,0 +1,25 @@
+{
+ "written": "2026-12-13T13:31:38Z",
+ "pilot_runs": 38,
+ "pilot_spend_usd": 0.09574873,
+ "full_plan_runs": 730,
+ "estimate_usd": 1.2112814999999997,
+ "estimate_by_task_usd": {
+  "wire_lookup": 0.015241600000000008,
+  "refund_timeout": 0.18128550000000032,
+  "parallel_reads": 0.06508920000000004,
+  "ordered_writes": 0.15058890000000003,
+  "poll_forever": 0.12189099999999992,
+  "long_session": 0.6771853
+ },
+ "k_by_task": {
+  "wire_lookup": 10,
+  "refund_timeout": 30,
+  "parallel_reads": 20,
+  "ordered_writes": 30,
+  "poll_forever": 10,
+  "long_session": 10
+ },
+ "cells_missing_from_pilot": [],
+ "cap_usd": 15.0
+}

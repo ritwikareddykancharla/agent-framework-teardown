@@ -11,3 +11,5 @@ bench/raw/pilot/
 bench/raw/manual/
 bench/raw/*.log
 doc/__pycache__/
+bench/raw/pilot_v1/
+bench/raw/control_v1/

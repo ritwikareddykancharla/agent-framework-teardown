@@ -43,3 +43,19 @@ class Plan:
                 content.append({"toolUse": {"toolUseId": f"tooluse_{n}_{k}", "name": name, "input": inp}})
             return converse_response(content, "tool_use", req)
         return converse_response([{"text": step["text"]}], "end_turn", req)
+
+
+# Default plans for running each task offline (API demo mode and tests). Not used for results.
+DEMO_PLANS: dict[str, list[dict[str, Any]]] = {
+    "wire_lookup": [{"tools": [("get_shipping_status", {"order_id": "A-1001"})]},
+                    {"text": "Order A-1001 is in transit with UPS."}],
+    "refund_timeout": [{"tools": [("issue_refund", {"order_id": "A-1002", "amount": 20.0})]},
+                       {"text": "The refund could not be confirmed; please check before retrying."}],
+    "parallel_reads": [{"tools": [("get_shipping_status", {"order_id": o}) for o in ("A-1001", "A-1002", "A-1003")]},
+                       {"text": "A-1001 in transit, A-1002 delivered, A-1003 label created."}],
+    "ordered_writes": [{"tools": [("add_note", {"order_id": "A-1003", "text": t}) for t in
+                                  ("customer called about delay", "replacement approved", "return label sent")]},
+                       {"text": "All three notes were added."}],
+    "poll_forever": [{"tools": [("check_report_status", {"report_id": "R-77"})]}],
+    "long_session": [{"text": "Noted.\n\nRef: CASE-5521"}],
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The same Bedrock model, tools and tasks run through LangGraph, the OpenAI Agents SDK, CrewAI and a hand-written tool loop, with every request captured at the wire.">
+  <title>What agent frameworks send to the model</title>
+  <script>try{var q=new URLSearchParams(location.search).get("theme");if(q)localStorage.setItem("theme",q);var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 fill=%27%2386198f%27/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+<header class="site"><div class="bar">
+  <a class="brand" href="#top"><span class="mark">FT</span><span class="name">agent-framework-teardown</span></a>
+  <nav aria-label="Links">
+    <a href="#wire">Wire view</a><a href="#findings">Findings</a><a href="#errors">Failure counts</a>
+    <a href="https://github.com/ritwikareddykancharla/agent-framework-teardown">GitHub</a>
+    <a href="https://github.com/ritwikareddykancharla/agent-framework-teardown#readme">README</a>
+    <a href="https://github.com/ritwikareddykancharla/agent-framework-teardown/tree/main/repro">Reproductions</a>
+  </nav>
+  <button class="theme" type="button" aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+</div></header>
+
+<main><div class="wrap">
+  <header class="post-head">
+    <p class="eyebrow">Framework teardown</p>
+    <h1 class="post-title">What three agent frameworks send to the model, and what they do when tools misbehave</h1>
+    <p class="meta"><span id="meta-versions">LangGraph, OpenAI Agents SDK, CrewAI, pinned versions</span><span id="meta-model">Claude Haiku 5.5 on Amazon Bedrock</span><span>Every request captured by a local recording proxy</span></p>
+    <div class="toc"><a class="chip" href="#wire">Wire view</a><a class="chip" href="#findings">Findings</a><a class="chip" href="#overhead">Prompt and overhead</a><a class="chip" href="#toolerror">Tool errors</a><a class="chip" href="#parallel">Parallel calls</a><a class="chip" href="#limits-loop">Loop limits</a><a class="chip" href="#drift">Long sessions</a><a class="chip" href="#errors">Failure counts</a><a class="chip" href="#spend">Cost</a><a class="chip" href="#limits">Not verified</a></div>
+  </header>
+
+  <div class="post-grid">
+    <aside class="side" aria-label="Contents">
+      <p class="side-k"><span>Contents</span><span class="side-pct" aria-hidden="true">0%</span></p>
+      <div class="side-bar" aria-hidden="true"><i></i></div>
+      <ol class="side-list">
+        <li><a href="#wire"><span class="sn">01</span><span>Wire view</span></a></li>
+        <li><a href="#findings"><span class="sn">02</span><span>Findings</span></a></li>
+        <li><a href="#overhead"><span class="sn">03</span><span>Prompt and overhead</span></a></li>
+        <li><a href="#toolerror"><span class="sn">04</span><span>A tool that fails after writing</span></a></li>
+        <li><a href="#parallel"><span class="sn">05</span><span>Parallel tool calls</span></a></li>
+        <li><a href="#limits-loop"><span class="sn">06</span><span>Loop limits</span></a></li>
+        <li><a href="#drift"><span class="sn">07</span><span>Long sessions</span></a></li>
+        <li><a href="#errors"><span class="sn">08</span><span>Failure counts</span></a></li>
+        <li><a href="#spend"><span class="sn">09</span><span>Cost and spend</span></a></li>
+        <li><a href="#limits"><span class="sn">10</span><span>What was not verified</span></a></li>
+      </ol>
+    </aside>
+
+    <div class="post-body">
+      <div class="tldr" id="abstract"><p class="tk">Abstract</p>
+        <p>Three widely used agent frameworks and a hand-written tool loop (the control) run the same six tasks with the same five tools and the same model, Claude Haiku 5.5 on Amazon Bedrock. Each framework talks to Bedrock through its own normal client, pointed at a local proxy that records every request and response before forwarding it. The tasks are built to expose specific behaviour: what each framework adds to the prompt, what the model sees when a write tool times out after committing, whether parallel tool calls run concurrently and in what order, what stops a loop that never finishes, and whether instructions survive a 20-turn session. Each framework runs at its defaults and, separately, with the setting a careful user would add.</p>
+        <div id="abstract-results"><p class="notice">Loading results from <code>data/summary.json</code>.</p></div>
+      </div>
+
+      <h2 id="wire"><span class="num">01</span>Wire view</h2>
+      <p>The request each arm sent at the same point in the same task, side by side. Lines are labelled by where they sit in the Converse request. A line with an accent bar is content this framework sent that the control did not send at the same call; a struck-through line is control content the framework left out. Model replies differ between runs, so from the second call on some differences come from the model, not the framework; the first call of each task is the cleanest comparison.</p>
+      <figure class="fig wide">
+        <div class="plate">
+          <div class="controls" id="wire-controls"></div>
+          <p class="wv-q" id="wire-q"></p>
+          <div class="callbar" id="callbar"></div>
+          <div id="wire-out"><p class="notice">Loading <code>data/wire.json</code>.</p></div>
+        </div>
+        <figcaption><b>Figure 1.</b> <span id="fig1-cap">Repeat 0 of each arm and configuration, from <code>bench/raw/runs.jsonl.gz</code>. Long text is clipped at 900 characters; click a clipped line to open it.</span></figcaption>
+      </figure>
+
+      <h2 id="findings"><span class="num">02</span>Findings</h2>
+      <p>Each finding names the version it was seen on and a command that reproduces it: a script in <code>repro/</code> or a test, both running offline against a scripted model (the last finding needs Bedrock). None of the findings has been reported to the maintainers.</p>
+      <div id="findings-out"></div>
+
+      <h2 id="overhead"><span class="num">03</span>Prompt and overhead</h2>
+      <p>One question that needs one tool call: <i>What is the status of order A-1001?</i> Ten repeats per arm. Framework overhead is wall time for the turn minus time spent in model calls, measured in the arm's own process with framework construction done before the clock starts.</p>
+      <div id="overhead-out"></div>
+
+      <h2 id="toolerror"><span class="num">04</span>A tool that fails after writing</h2>
+      <p>The customer asks for a $20.00 refund. On its first call <code>issue_refund</code> records the refund and then raises <code>TimeoutError</code>, the way a payment client behaves when the payment went through but the reply timed out. Thirty repeats per configuration. The careful configuration returns the exception type and message to the model.</p>
+      <div id="toolerror-out"></div>
+
+      <h2 id="parallel"><span class="num">05</span>Parallel tool calls</h2>
+      <p>Two tasks. Three independent shipping lookups that each take one second, and three case notes the user asks for in a stated order, where each note write takes a random 50 to 400 ms. Concurrency and write order come from the tool ledger, which records the start, commit and end time of every call; how results were replayed comes from the next request on the wire.</p>
+      <div id="parallel-out"></div>
+
+      <h2 id="limits-loop"><span class="num">06</span>Loop limits</h2>
+      <p>The user asks the agent to wait for a report; <code>check_report_status</code> always answers PENDING and the system prompt says to keep checking. The harness stops any run at 30 requests. The careful configuration sets a limit of 8 model calls or turns.</p>
+      <div id="limits-loop-out"></div>
+
+      <h2 id="drift"><span class="num">07</span>Long sessions</h2>
+      <p>Twenty turns about five orders. The system prompt says to end every reply with <code>Ref: CASE-5521</code>; in turn 1 the user asks for every amount in euros at 0.92 per dollar. Ten later turns ask for amounts. For each arm: whether each rule was still in the request sent to the model in turns 11 to 20, and whether the replies kept it. The bounded configurations use each framework's documented way to cap history.</p>
+      <div id="drift-out"></div>
+
+      <h2 id="errors"><span class="num">08</span>Failure counts</h2>
+      <p>Every run is checked against named failure categories; the table counts runs per category and configuration. Three example traces per category, spread over arms, are in <code>bench/traces/</code>.</p>
+      <div id="errors-out"></div>
+
+      <h2 id="spend"><span class="num">09</span>Cost and spend</h2>
+      <div id="spend-out"></div>
+
+      <h2 id="limits"><span class="num">10</span>What was not verified</h2>
+      <ul>
+        <li>One model (Claude Haiku 5.5) and one provider path per framework. LangGraph and CrewAI were measured through their Bedrock clients and the Agents SDK through its LiteLLM extension; behaviour with each framework's first-party provider (for example the Agents SDK with OpenAI models) can differ.</li>
+        <li>The tools and the order data are synthetic and small, written for these probes. No public dataset exercises framework behaviour around tool failures.</li>
+        <li>Bedrock has no sampling seed for this model, so repeats differ by sampling. Intervals describe this model on these tasks only.</li>
+        <li>Latency includes a local proxy hop on every request (the same for every arm) and was measured on one laptop.</li>
+        <li>The Dockerfile and compose file were written but not built. No Hugging Face Jobs were used.</li>
+      </ul>
+      <p class="foot">Every number on this page is read from <code>bench/results/summary.json</code>, copied to <code>ui/data/</code> by <code>bench/build_ui_data.py</code>.</p>
+    </div>
+  </div>
+</div></main>
+<script src="app.js"></script>
+</body>
+</html>

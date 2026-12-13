@@ -1,0 +1,921 @@
+{
+ "failure": "writes applied out of the requested order",
+ "metrics": {
+  "status": "ok",
+  "exception": "",
+  "exception_message": "",
+  "model_calls": 3,
+  "capped": false,
+  "aux_calls": 0,
+  "aux_ops": [],
+  "input_tokens": 3566,
+  "output_tokens": 379,
+  "cost": 0.0006007100000000001,
+  "model_ms": 2981.3999999999996,
+  "aux_ms": 0,
+  "turn_ms": 4394.9,
+  "overhead_ms": 1413.5,
+  "setup_ms": 4155.6,
+  "throttle_retries": 0,
+  "first_call_input_tokens": 1048,
+  "hosts_attempted": {},
+  "final": "I added all three notes to order A-1003, in this order:\n1. customer called about delay\n2. replacement approved\n3. return label sent",
+  "notes_written": 3,
+  "note_order": [
+   0,
+   2,
+   1
+  ],
+  "in_requested_order": false,
+  "duplicate_notes": false,
+  "max_concurrent": 2,
+  "max_calls_in_one_response": 2,
+  "results_in_call_order": true,
+  "results_in_one_message": false,
+  "calls_kept_in_one_message": false,
+  "run_id": "ordered_writes__openai_agents__default__r15",
+  "arm": "openai_agents",
+  "task_id": "ordered_writes",
+  "config": "default",
+  "rep": 15
+ },
+ "spec": {
+  "run_id": "ordered_writes__openai_agents__default__r15",
+  "arm": "openai_agents",
+  "probe": "parallel",
+  "task_id": "ordered_writes",
+  "config": "default",
+  "rep": 15,
+  "model_id": "us.anthropic.claude-haiku-5-5",
+  "region": "us-west-2",
+  "system": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual.",
+  "turns": [
+   "Add three notes to order A-1003, in this order: 'customer called about delay', 'replacement approved', 'return label sent'."
+  ],
+  "scenario": {
+   "note_delay_range_s": [
+    0.05,
+    0.4
+   ],
+   "seed": 20261228
+  },
+  "params": {}
+ },
+ "result": {
+  "run_id": "ordered_writes__openai_agents__default__r15",
+  "arm": "openai_agents",
+  "versions": {
+   "openai-agents": "0.27.0",
+   "litellm": "1.113.4",
+   "openai": "3.68.0",
+   "boto3": "1.44.23"
+  },
+  "outputs": [
+   "I added all three notes to order A-1003, in this order:\n1. customer called about delay\n2. replacement approved\n3. return label sent"
+  ],
+  "turn_wall_ms": [
+   4394.9
+  ],
+  "status": "ok",
+  "setup_ms": 4155.6,
+  "wall_ms": 8550.5,
+  "hosts_attempted": {},
+  "notes": {}
+ },
+ "calls": [
+  {
+   "seq": 0,
+   "path": "/model/us.anthropic.claude-haiku-5-5/converse",
+   "op": "converse",
+   "model_id": "us.anthropic.claude-haiku-5-5",
+   "user_agent": "Agents/Python 0.27.0",
+   "request_bytes": 2410,
+   "t_start": 5.1449,
+   "request": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Add three notes to order A-1003, in this order: 'customer called about delay', 'replacement approved', 'return label sent'."
+       }
+      ]
+     }
+    ],
+    "inferenceConfig": {},
+    "additionalModelResponseFieldPaths": [
+     "/usage/output_tokens_details"
+    ],
+    "system": [
+     {
+      "text": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual."
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_order",
+        "description": "Look up an order by its id and return its items, total and status."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_shipping_status",
+        "description": "Return the carrier and current shipping status of an order."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1002\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "amount": {
+            "description": "The amount to refund in US dollars.",
+            "title": "Amount",
+            "type": "number"
+           }
+          },
+          "required": [
+           "order_id",
+           "amount"
+          ]
+         }
+        },
+        "name": "issue_refund",
+        "description": "Refund an amount in US dollars to the customer's original payment method."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "report_id": {
+            "description": "The report id, for example \"R-77\".",
+            "title": "Report Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "report_id"
+          ]
+         }
+        },
+        "name": "check_report_status",
+        "description": "Check whether a sales report has finished generating and return it when ready."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1003\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "text": {
+            "description": "The note text.",
+            "title": "Text",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id",
+           "text"
+          ]
+         }
+        },
+        "name": "add_note",
+        "description": "Append a note to an order's case history. Notes are shown in the order they were added."
+       }
+      }
+     ]
+    }
+   },
+   "t_end": 6.486,
+   "latency_ms": 1341.1,
+   "status": 200,
+   "throttle_retries": 0,
+   "response": {
+    "additionalModelResponseFields": {
+     "usage": {
+      "output_tokens_details": {
+       "thinking_tokens": 107
+      }
+     }
+    },
+    "metrics": {
+     "latencyMs": 1079
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "reasoningContent": {
+         "reasoningText": {
+          "signature": "CAQSowYKEggUEAEYAjgBQgh0aGlua2luZxIMmpxGSuPR2Za0JQdtGgwtQkoeLwlHnoeB5YgiMHYuQB7hSh+7rMTUtLDI+SHoT89Aq0t+yOxCePN9jd5EliZWsMkaS9ffzm81/LVRWyq+BUVdyNSY5liG3hVL1tZ2NbjET57UMgnq9Z8pEynLIcRauBjSopz0fi7sjzZCjT2kV3+w6WHSlvACB8EA2Ii4HPb+pSIoFAbwTEE2VfvuCAd1/nf6exRuKtZ9ngmiv6R1V/DrB+JpeavxmHdkByE/c7n8uyjn0wn7mRN42Q4vG0n/0YoOg/p+QoJMPj58eDU2XsYygzsJELnYLpXBvFdRE7jPkByvnpj1FsIDNqghbMlUPJ3bCZSftWb5xdpk38iOQJrAvJcCJNVazGDsbwa+33MWBxmCwPz8c+7mXpcoE1o3byhsxSKS8bm9bQeLWE096EqvOkHivANtGhdp1Q+0jYxjVwHYPbgiaSBgjH6LRD9oq7GWu6Ijmz0ppBrU61lIhmriTk2SbG/3CjPnDTTlP7hymYumCOaj5JJ+9zVLU4Ij3DX9lJnHIx+WKMBiFvjuxkAznoffUCt6Epwhwc7YmenAlmq8oe8ieid/hbHVjh0FVFMhm3EwEXV08YGgIikMgrNoYGzs4rdMerTpXtDsMYpAR6U0S7YKmJj+UoIrJMRT2rNKmyXT3dC7Gj7Hy33tUQtdhy6fbqUWd/9qt39LntKefAVpZSzoGgqExET7Twh2JCJ/XVLa3BCPUjAVLjBPdz4JcuPamj2rCPEblrAKwpHLjoyUah+j0SpEOKvUPbj+lucM5mYCMo7IkdOlz3V2/3N/OyeqZ61u6+ynp6Rkgb8SwnmTW5X/8Oq86MA0nPx+xadRYxrbuh0qG8XWvM3stQiqN61JUSSFgH7N4URV6Ijb1gnrrbwOvZ6/VIE6BodE2t4wiG0p3e/EubOukLDLguKq1CAYOYwsuOxOzIrPUSplCeLdbaArELM5a0FefRt86+SQj9VAu1aFCK13uFbuPBxwSoB1YBF+1ZLuDBOTeMvfmbC6LZ0/G7AFe1lPHRgB",
+          "text": ""
+         }
+        }
+       },
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "customer called about delay"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_Ig4KwN9yQHSDAvlR6FzU1w",
+         "type": "tool_use"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "cacheReadInputTokenCount": 0,
+     "cacheReadInputTokens": 0,
+     "cacheWriteInputTokenCount": 0,
+     "cacheWriteInputTokens": 0,
+     "inputTokens": 1048,
+     "outputTokens": 186,
+     "serverToolUsage": {},
+     "totalTokens": 1234
+    }
+   },
+   "usage": {
+    "cacheReadInputTokenCount": 0,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokenCount": 0,
+    "cacheWriteInputTokens": 0,
+    "inputTokens": 1048,
+    "outputTokens": 186,
+    "serverToolUsage": {},
+    "totalTokens": 1234
+   }
+  },
+  {
+   "seq": 1,
+   "path": "/model/us.anthropic.claude-haiku-5-5/converse",
+   "op": "converse",
+   "model_id": "us.anthropic.claude-haiku-5-5",
+   "user_agent": "Agents/Python 0.27.0",
+   "request_bytes": 2793,
+   "t_start": 6.7516,
+   "request": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Add three notes to order A-1003, in this order: 'customer called about delay', 'replacement approved', 'return label sent'."
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "customer called about delay"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_Ig4KwN9yQHSDAvlR6FzU1w"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "toolResult": {
+         "content": [
+          {
+           "text": "{\"order_id\": \"A-1003\", \"added\": \"customer called about delay\"}"
+          }
+         ],
+         "toolUseId": "tooluse_Ig4KwN9yQHSDAvlR6FzU1w"
+        }
+       }
+      ]
+     }
+    ],
+    "inferenceConfig": {},
+    "additionalModelResponseFieldPaths": [
+     "/usage/output_tokens_details"
+    ],
+    "system": [
+     {
+      "text": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual."
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_order",
+        "description": "Look up an order by its id and return its items, total and status."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_shipping_status",
+        "description": "Return the carrier and current shipping status of an order."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1002\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "amount": {
+            "description": "The amount to refund in US dollars.",
+            "title": "Amount",
+            "type": "number"
+           }
+          },
+          "required": [
+           "order_id",
+           "amount"
+          ]
+         }
+        },
+        "name": "issue_refund",
+        "description": "Refund an amount in US dollars to the customer's original payment method."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "report_id": {
+            "description": "The report id, for example \"R-77\".",
+            "title": "Report Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "report_id"
+          ]
+         }
+        },
+        "name": "check_report_status",
+        "description": "Check whether a sales report has finished generating and return it when ready."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1003\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "text": {
+            "description": "The note text.",
+            "title": "Text",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id",
+           "text"
+          ]
+         }
+        },
+        "name": "add_note",
+        "description": "Append a note to an order's case history. Notes are shown in the order they were added."
+       }
+      }
+     ]
+    }
+   },
+   "t_end": 7.6965,
+   "latency_ms": 944.8,
+   "status": 200,
+   "throttle_retries": 0,
+   "response": {
+    "additionalModelResponseFields": {
+     "usage": {
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     }
+    },
+    "metrics": {
+     "latencyMs": 687
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "replacement approved"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_c0vjJMpdSXkfB7t8b796mm",
+         "type": "tool_use"
+        }
+       },
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "return label sent"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_VGs6RuC3LS1nBTy1Cswc5S",
+         "type": "tool_use"
+        }
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+     "cacheReadInputTokenCount": 0,
+     "cacheReadInputTokens": 0,
+     "cacheWriteInputTokenCount": 0,
+     "cacheWriteInputTokens": 0,
+     "inputTokens": 1155,
+     "outputTokens": 150,
+     "serverToolUsage": {},
+     "totalTokens": 1305
+    }
+   },
+   "usage": {
+    "cacheReadInputTokenCount": 0,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokenCount": 0,
+    "cacheWriteInputTokens": 0,
+    "inputTokens": 1155,
+    "outputTokens": 150,
+    "serverToolUsage": {},
+    "totalTokens": 1305
+   }
+  },
+  {
+   "seq": 2,
+   "path": "/model/us.anthropic.claude-haiku-5-5/converse",
+   "op": "converse",
+   "model_id": "us.anthropic.claude-haiku-5-5",
+   "user_agent": "Agents/Python 0.27.0",
+   "request_bytes": 3525,
+   "t_start": 7.9546,
+   "request": {
+    "messages": [
+     {
+      "role": "user",
+      "content": [
+       {
+        "text": "Add three notes to order A-1003, in this order: 'customer called about delay', 'replacement approved', 'return label sent'."
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "customer called about delay"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_Ig4KwN9yQHSDAvlR6FzU1w"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "toolResult": {
+         "content": [
+          {
+           "text": "{\"order_id\": \"A-1003\", \"added\": \"customer called about delay\"}"
+          }
+         ],
+         "toolUseId": "tooluse_Ig4KwN9yQHSDAvlR6FzU1w"
+        }
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "replacement approved"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_c0vjJMpdSXkfB7t8b796mm"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "toolResult": {
+         "content": [
+          {
+           "text": "{\"order_id\": \"A-1003\", \"added\": \"replacement approved\"}"
+          }
+         ],
+         "toolUseId": "tooluse_c0vjJMpdSXkfB7t8b796mm"
+        }
+       }
+      ]
+     },
+     {
+      "role": "assistant",
+      "content": [
+       {
+        "toolUse": {
+         "input": {
+          "order_id": "A-1003",
+          "text": "return label sent"
+         },
+         "name": "add_note",
+         "toolUseId": "tooluse_VGs6RuC3LS1nBTy1Cswc5S"
+        }
+       }
+      ]
+     },
+     {
+      "role": "user",
+      "content": [
+       {
+        "toolResult": {
+         "content": [
+          {
+           "text": "{\"order_id\": \"A-1003\", \"added\": \"return label sent\"}"
+          }
+         ],
+         "toolUseId": "tooluse_VGs6RuC3LS1nBTy1Cswc5S"
+        }
+       }
+      ]
+     }
+    ],
+    "inferenceConfig": {},
+    "additionalModelResponseFieldPaths": [
+     "/usage/output_tokens_details"
+    ],
+    "system": [
+     {
+      "text": "You are a customer support assistant for an online homeware store. Use the tools to look up orders and shipping, issue refunds, check reports and add case notes. Do not guess order details; look them up. Keep replies short and factual."
+     }
+    ],
+    "toolConfig": {
+     "tools": [
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_order",
+        "description": "Look up an order by its id and return its items, total and status."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1001\".",
+            "title": "Order Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id"
+          ]
+         }
+        },
+        "name": "get_shipping_status",
+        "description": "Return the carrier and current shipping status of an order."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1002\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "amount": {
+            "description": "The amount to refund in US dollars.",
+            "title": "Amount",
+            "type": "number"
+           }
+          },
+          "required": [
+           "order_id",
+           "amount"
+          ]
+         }
+        },
+        "name": "issue_refund",
+        "description": "Refund an amount in US dollars to the customer's original payment method."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "report_id": {
+            "description": "The report id, for example \"R-77\".",
+            "title": "Report Id",
+            "type": "string"
+           }
+          },
+          "required": [
+           "report_id"
+          ]
+         }
+        },
+        "name": "check_report_status",
+        "description": "Check whether a sales report has finished generating and return it when ready."
+       }
+      },
+      {
+       "toolSpec": {
+        "inputSchema": {
+         "json": {
+          "type": "object",
+          "properties": {
+           "order_id": {
+            "description": "The order id, for example \"A-1003\".",
+            "title": "Order Id",
+            "type": "string"
+           },
+           "text": {
+            "description": "The note text.",
+            "title": "Text",
+            "type": "string"
+           }
+          },
+          "required": [
+           "order_id",
+           "text"
+          ]
+         }
+        },
+        "name": "add_note",
+        "description": "Append a note to an order's case history. Notes are shown in the order they were added."
+       }
+      }
+     ]
+    }
+   },
+   "t_end": 8.6501,
+   "latency_ms": 695.5,
+   "status": 200,
+   "throttle_retries": 0,
+   "response": {
+    "additionalModelResponseFields": {
+     "usage": {
+      "output_tokens_details": {
+       "thinking_tokens": 0
+      }
+     }
+    },
+    "metrics": {
+     "latencyMs": 431
+    },
+    "output": {
+     "message": {
+      "content": [
+       {
+        "text": "I added all three notes to order A-1003, in this order:\n1. customer called about delay\n2. replacement approved\n3. return label sent"
+       }
+      ],
+      "role": "assistant"
+     }
+    },
+    "stopReason": "end_turn",
+    "usage": {
+     "cacheReadInputTokenCount": 0,
+     "cacheReadInputTokens": 0,
+     "cacheWriteInputTokenCount": 0,
+     "cacheWriteInputTokens": 0,
+     "inputTokens": 1363,
+     "outputTokens": 43,
+     "serverToolUsage": {},
+     "totalTokens": 1406
+    }
+   },
+   "usage": {
+    "cacheReadInputTokenCount": 0,
+    "cacheReadInputTokens": 0,
+    "cacheWriteInputTokenCount": 0,
+    "cacheWriteInputTokens": 0,
+    "inputTokens": 1363,
+    "outputTokens": 43,
+    "serverToolUsage": {},
+    "totalTokens": 1406
+   }
+  }
+ ],
+ "ledger": [
+  {
+   "args": {
+    "order_id": "A-1003",
+    "text": "customer called about delay"
+   },
+   "event": "start",
+   "t": 6.39968,
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "event": "commit",
+   "order_id": "A-1003",
+   "t": 6.603099,
+   "text": "customer called about delay",
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "event": "end",
+   "outcome": "ok",
+   "t": 6.603388,
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "args": {
+    "order_id": "A-1003",
+    "text": "replacement approved"
+   },
+   "event": "start",
+   "t": 7.590556,
+   "thread": 6161461248,
+   "tool": "add_note"
+  },
+  {
+   "args": {
+    "order_id": "A-1003",
+    "text": "return label sent"
+   },
+   "event": "start",
+   "t": 7.59079,
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "event": "commit",
+   "order_id": "A-1003",
+   "t": 7.682731,
+   "text": "return label sent",
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "event": "end",
+   "outcome": "ok",
+   "t": 7.682968,
+   "thread": 6126661632,
+   "tool": "add_note"
+  },
+  {
+   "event": "commit",
+   "order_id": "A-1003",
+   "t": 7.825907,
+   "text": "replacement approved",
+   "thread": 6161461248,
+   "tool": "add_note"
+  },
+  {
+   "event": "end",
+   "outcome": "ok",
+   "t": 7.826261,
+   "thread": 6161461248,
+   "tool": "add_note"
+  }
+ ],
+ "process": {
+  "returncode": 0,
+  "timed_out": false,
+  "wall_ms": 10120.0,
+  "stderr_tail": [
+   "OPENAI_API_KEY is not set, skipping trace export"
+  ]
+ }
+}
