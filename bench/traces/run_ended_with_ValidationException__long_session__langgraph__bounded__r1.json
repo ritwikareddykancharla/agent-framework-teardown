@@ -158,13 +158,13 @@
    "traceback_tail": [
     "    response = self.client.converse(",
     "               ^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/client.py\", line 612, in _api_call",
+    "  File \"/work/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/client.py\", line 612, in _api_call",
     "    return self._make_api_call(operation_name, kwargs)",
     "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/context.py\", line 123, in wrapper",
+    "  File \"/work/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/context.py\", line 123, in wrapper",
     "    return func(*args, **kwargs)",
     "           ^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/client.py\", line 1100, in _make_api_call",
+    "  File \"/work/agent-framework-teardown/.venvs/langgraph/lib/python3.12/site-packages/botocore/client.py\", line 1100, in _make_api_call",
     "    raise error_class(parsed_response, operation_name)",
     "botocore.errorfactory.ValidationException: An error occurred (ValidationException) when calling the Converse operation: The model returned the following errors: messages.1.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content that preceded this block when it was created is missing from this request, starting at `messages.0.content.0`.",
     "During task with name 'model' and id '6a5e0533-c40d-764f-fef6-f422808161e1'"

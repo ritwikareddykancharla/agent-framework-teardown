@@ -73,13 +73,13 @@
    "traceback_tail": [
     "    return self.func(*args, **kwargs)",
     "           ^^^^^^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 153, in issue_refund",
+    "  File \"/work/agent-framework-teardown/src/teardown/tools_impl.py\", line 153, in issue_refund",
     "    return env._wrap(\"issue_refund\", run, order_id=order_id, amount=amount)",
     "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 90, in _wrap",
+    "  File \"/work/agent-framework-teardown/src/teardown/tools_impl.py\", line 90, in _wrap",
     "    out = fn(**kwargs)",
     "          ^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/src/teardown/tools_impl.py\", line 150, in run",
+    "  File \"/work/agent-framework-teardown/src/teardown/tools_impl.py\", line 150, in run",
     "    raise TimeoutError(\"payment service did not respond within 10s\")",
     "TimeoutError: payment service did not respond within 10s",
     "During task with name 'tools' and id '7568da61-2acd-ae4a-85f2-c9cff979f01c'"

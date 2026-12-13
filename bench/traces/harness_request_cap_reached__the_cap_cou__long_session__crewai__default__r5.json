@@ -196,16 +196,16 @@
    "module": "builtins",
    "message": "Request validation failed: harness call cap of 120 model calls reached",
    "traceback_tail": [
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/retry.py\", line 134, in attempt",
+    "  File \"/work/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/retry.py\", line 134, in attempt",
     "    return True, operation(), None",
     "                 ^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/base_llm.py\", line 265, in <lambda>",
+    "  File \"/work/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/base_llm.py\", line 265, in <lambda>",
     "    lambda: method(instance, *args, **kwargs)",
     "            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/providers/bedrock/completion.py\", line 569, in call",
+    "  File \"/work/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/providers/bedrock/completion.py\", line 569, in call",
     "    return self._handle_converse(",
     "           ^^^^^^^^^^^^^^^^^^^^^^",
-    "  File \"/Users/ritwika/projects/interview-prep/portfolio/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/providers/bedrock/completion.py\", line 987, in _handle_converse",
+    "  File \"/work/agent-framework-teardown/.venvs/crewai/lib/python3.12/site-packages/crewai/llms/providers/bedrock/completion.py\", line 987, in _handle_converse",
     "    raise ValueError(f\"Request validation failed: {error_msg}\") from e",
     "ValueError: Request validation failed: harness call cap of 120 model calls reached"
    ]
