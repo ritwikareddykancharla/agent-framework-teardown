@@ -1,0 +1,13 @@
+.venv/
+.venvs/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+# raw run records are committed compressed (bench/raw/*.jsonl.gz); `make report` unpacks them
+bench/raw/runs/
+bench/raw/pilot/
+bench/raw/manual/
+bench/raw/*.log
+doc/__pycache__/

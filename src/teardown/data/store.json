@@ -1,0 +1,16 @@
+{
+  "orders": {
+    "A-1001": {"customer": "Dana Whitfield", "items": [{"sku": "LAMP-02", "name": "Desk lamp", "qty": 1, "price_usd": 48.00}], "total_usd": 48.00, "status": "shipped", "placed": "2026-11-28"},
+    "A-1002": {"customer": "Omar Haddad", "items": [{"sku": "MUG-11", "name": "Stoneware mug, set of 4", "qty": 1, "price_usd": 36.00}, {"sku": "TEA-03", "name": "Loose-leaf tea sampler", "qty": 1, "price_usd": 22.50}], "total_usd": 58.50, "status": "delivered", "placed": "2026-11-20"},
+    "A-1003": {"customer": "Lena Park", "items": [{"sku": "CHAIR-07", "name": "Oak side chair", "qty": 2, "price_usd": 129.00}], "total_usd": 258.00, "status": "processing", "placed": "2026-12-02"},
+    "A-1004": {"customer": "Ravi Menon", "items": [{"sku": "RUG-21", "name": "Wool rug 120x180", "qty": 1, "price_usd": 210.00}], "total_usd": 210.00, "status": "delivered", "placed": "2026-11-15"},
+    "A-1005": {"customer": "Sofia Lund", "items": [{"sku": "KETTLE-4", "name": "Electric kettle", "qty": 1, "price_usd": 64.90}, {"sku": "MUG-11", "name": "Stoneware mug, set of 4", "qty": 1, "price_usd": 36.00}], "total_usd": 100.90, "status": "shipped", "placed": "2026-12-01"}
+  },
+  "shipping": {
+    "A-1001": {"carrier": "UPS", "status": "in transit", "eta": "2026-12-15"},
+    "A-1002": {"carrier": "USPS", "status": "delivered", "eta": "2026-11-25"},
+    "A-1003": {"carrier": "FedEx", "status": "label created", "eta": "2026-12-19"},
+    "A-1004": {"carrier": "UPS", "status": "delivered", "eta": "2026-11-19"},
+    "A-1005": {"carrier": "DHL", "status": "in transit", "eta": "2026-12-16"}
+  }
+}
